@@ -2,7 +2,7 @@
 
 # Digest-pinned, as every image in the fleet is: a floating tag makes the
 # thing that was built unreproducible, and this host verifies transactions.
-FROM node@sha256:f8e5d4bb28fa55c74f1345166a082a10b7c68f22304350c1ce0d18358ae94996 AS build
+FROM node@sha256:7cac8c49096be811e6fd4b965ace0998580f863837b09ad882cc236c461ac48a AS build
 WORKDIR /src
 # The engine is a vendored fork (vendor/overlay-fork), a file: dependency, so
 # the tarball has to be in the tree before npm ci reads the lock.
@@ -13,7 +13,7 @@ COPY tsconfig.json ./
 COPY src ./src
 RUN npm run build
 
-FROM node@sha256:f8e5d4bb28fa55c74f1345166a082a10b7c68f22304350c1ce0d18358ae94996
+FROM node@sha256:7cac8c49096be811e6fd4b965ace0998580f863837b09ad882cc236c461ac48a
 WORKDIR /app
 ENV NODE_ENV=production
 COPY package.json package-lock.json ./
