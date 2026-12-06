@@ -19,7 +19,7 @@ Contents:
    1. @bsv/gasp@1.3.11  (Apache License 2.0, Open BSV License Version 4, MIT License)
    2. @bsv/sdk@4.1.2  (Apache License 2.0, BSD License, MIT License, Open BSV License Version 4, Open BSV License Version 6, ISC License, Open BSV License Version 5)
    3. @lightwebinc/overlay@2.8.0  (Apache License 2.0, Open BSV License Version 4, MIT License)
-   4. @types/node@26.6.10  (MIT License)
+   4. @types/node@26.6.11  (MIT License)
    5. aws-ssl-profiles@1.1.2  (MIT License)
    6. colorette@2.0.19  (MIT License)
    7. commander@10.0.1  (MIT License)
@@ -41,19 +41,18 @@ Contents:
   23. long@5.3.2  (Apache License 2.0)
   24. lru.min@1.1.5  (MIT License)
   25. ms@2.1.2  (MIT License)
-  26. mysql2@3.24.6  (MIT License)
-  27. named-placeholders@1.1.6  (MIT License)
-  28. path-parse@1.0.7  (MIT License)
-  29. pg-connection-string@2.6.2  (MIT License)
-  30. rechoir@0.8.0  (MIT License)
-  31. resolve@1.22.12  (MIT License)
-  32. resolve-from@5.0.0  (MIT License)
-  33. safer-buffer@2.1.2  (MIT License)
-  34. sql-escaper@1.5.2  (MIT License)
-  35. supports-preserve-symlinks-flag@1.0.0  (MIT License)
-  36. tarn@3.1.2  (MIT License)
-  37. tildify@2.0.0  (MIT License)
-  38. undici-types@8.9.0  (MIT License)
+  26. mysql2@3.26.0  (MIT License)
+  27. path-parse@1.0.7  (MIT License)
+  28. pg-connection-string@2.6.2  (MIT License)
+  29. rechoir@0.8.0  (MIT License)
+  30. resolve@1.22.12  (MIT License)
+  31. resolve-from@5.0.0  (MIT License)
+  32. safer-buffer@2.1.2  (MIT License)
+  33. sql-escaper@1.10.2  (MIT License)
+  34. supports-preserve-symlinks-flag@1.0.0  (MIT License)
+  35. tarn@3.1.2  (MIT License)
+  36. tildify@2.0.0  (MIT License)
+  37. undici-types@8.9.0  (MIT License)
 
 ================================================================================
 1. @bsv/gasp@1.3.11
@@ -1392,7 +1391,7 @@ ts-stack
 Copyright 2020-2026 BSV Association
 
 ================================================================================
-4. @types/node@26.6.10
+4. @types/node@26.6.11
    MIT License
 ================================================================================
 
@@ -2151,7 +2150,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-26. mysql2@3.24.6
+26. mysql2@3.26.0
    MIT License
 ================================================================================
 
@@ -2176,34 +2175,7 @@ Copyright (c) 2016 Andrey Sidorov (sidorares@yandex.ru) and contributors
  THE SOFTWARE.
 
 ================================================================================
-27. named-placeholders@1.1.6
-   MIT License
-================================================================================
-
-The MIT License (MIT)
-
-Copyright (c) 2014 Andrey Sidorov
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-================================================================================
-28. path-parse@1.0.7
+27. path-parse@1.0.7
    MIT License
 ================================================================================
 
@@ -2230,7 +2202,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-29. pg-connection-string@2.6.2
+28. pg-connection-string@2.6.2
    MIT License
 ================================================================================
 
@@ -2257,7 +2229,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-30. rechoir@0.8.0
+29. rechoir@0.8.0
    MIT License
 ================================================================================
 
@@ -2284,7 +2256,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-31. resolve@1.22.12
+30. resolve@1.22.12
    MIT License
 ================================================================================
 
@@ -2311,7 +2283,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-32. resolve-from@5.0.0
+31. resolve-from@5.0.0
    MIT License
 ================================================================================
 
@@ -2326,7 +2298,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-33. safer-buffer@2.1.2
+32. safer-buffer@2.1.2
    MIT License
 ================================================================================
 
@@ -2353,7 +2325,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-34. sql-escaper@1.5.2
+33. sql-escaper@1.10.2
    MIT License
 ================================================================================
 
@@ -2380,7 +2352,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-35. supports-preserve-symlinks-flag@1.0.0
+34. supports-preserve-symlinks-flag@1.0.0
    MIT License
 ================================================================================
 
@@ -2407,7 +2379,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-36. tarn@3.1.2
+35. tarn@3.1.2
    MIT License
 ================================================================================
 
@@ -2436,7 +2408,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-37. tildify@2.0.0
+36. tildify@2.0.0
    MIT License
 ================================================================================
 
@@ -2451,7 +2423,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-38. undici-types@8.9.0
+37. undici-types@8.9.0
    MIT License
 ================================================================================
 
