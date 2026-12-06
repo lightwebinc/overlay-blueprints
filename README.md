@@ -5,9 +5,10 @@
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
 > [!WARNING]
-> **Experimental software.** overlay-blueprints is the reference overlay host used by
-> [bstack](https://github.com/lightwebinc/bstack) applications on
+> **Experimental software.** overlay-blueprints is the TypeScript reference overlay host for
 > [BSV Layered Multicast](https://github.com/lightwebinc/bsv-multicast).
+> [bstack](https://github.com/lightwebinc/bstack) applications run on the Go host,
+> [overlay-engine](https://github.com/lightwebinc/overlay-engine).
 > It is published to be built on and improved. Interfaces, formats and behavior may change
 > rapidly between releases; pin an exact version.
 
@@ -16,7 +17,8 @@ as its transport. It carries no application: applications are host-side
 modules loaded at startup (`OVERLAY_MODULES`), and their images build on this
 one. It is a host, not a design series: the bstack application patterns are
 the [Patterns](https://1bsv.net/patterns.html) papers, and each application's Go
-module runs on a Go overlay engine instead of this host.
+module runs on the Go overlay host,
+[overlay-engine](https://github.com/lightwebinc/overlay-engine), instead of this one.
 
 ```text
    fabric ══push══▶ overlay-bridge ──▶ POST /submit ──▶ this host
