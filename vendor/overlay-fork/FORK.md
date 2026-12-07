@@ -9,8 +9,10 @@ inside the package tarball. Copyright in the original work remains with
 
 ## What was modified
 
-One change, in `src/Engine.ts` (and a test in `src/__tests/Engine.test.ts`),
-applied by `rebuild.sh`.
+Two changes, applied by `rebuild.sh` in this order: one in `src/Engine.ts`
+(with a test in `src/__tests/Engine.test.ts`) and one in
+`src/GASP/OverlayGASPStorage.ts` (with tests in
+`src/__tests/OverlayGASPStorage.test.ts`).
 
 ### Atomic BEEF built once per transaction (atomicBEEFOnce.patch)
 
@@ -28,6 +30,30 @@ changes.
 
 Upstream 2.8.0 still calls `tx.toAtomicBEEF()` directly at each of the three
 sites, so the patch is still needed. It is a candidate to offer upstream.
+
+### GASP: inputs the receiver already stores (gaspKnownInputs.patch)
+
+A host catching up with GASP requests every input of an unproven node, then
+`stripAlreadyKnownInputs` drops the inputs it already stores, so they are
+never added to the temporary graph. `getBEEFForNode` looks inputs up in the
+graph only, and throws "Required input node for unproven parent not found".
+The case is ordinary: a bfinger carrier is unmineable by design and spends
+an output of a mined token transaction whose other outputs are current, so
+that transaction is synced and stored first, and the carrier then cannot be
+serialized. A new finger host caught up from a peer lost exactly those
+records (2026-12-07). The comment on `validateGraphAnchor` already allows a
+graph to rest on transactions "already known by the recipient to be valid";
+the patch makes the code do that: before validation and finalization, every
+input of an unproven node that is neither a graph node nor proven is read
+from storage (`findOutput(..., includeBEEF)`), checked to hold the named
+transaction, and used as that input's source; a stored input also counts as
+an admitted coin when the graph is replayed through the topic manager. An
+input that is neither in the graph nor stored is refused as before.
+
+Upstream 2.8.2 (ts-stack 764ca2d, "Fix GASP replay of shared-parent
+transactions") fixes a different case, several outputs of one transaction in
+one graph, and its `getBEEFForNode` still throws here, so the patch is still
+needed and is a candidate to offer upstream.
 
 ## No longer modified: onTopicFailed
 
