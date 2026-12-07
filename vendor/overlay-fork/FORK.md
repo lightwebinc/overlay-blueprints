@@ -11,9 +11,8 @@ inside the package tarball. Copyright in the original work remains with
 
 Two changes, applied by `rebuild.sh` in this order: one in `src/Engine.ts`
 (with a test in `src/__tests/Engine.test.ts`) and one in
-`src/GASP/OverlayGASPStorage.ts` (with tests in
-`src/__tests/OverlayGASPStorage.test.ts` and an end-to-end sync in
-`src/__tests/GASPStoredParent.test.ts`).
+`src/GASP/OverlayGASPStorage.ts` (with its tests, an end-to-end sync and unit
+tests, in `src/__tests/GASPStoredParent.test.ts`).
 
 ### Atomic BEEF built once per transaction (atomicBEEFOnce.patch)
 
@@ -47,14 +46,16 @@ graph to rest on transactions "already known by the recipient to be valid";
 the patch makes the code do that: before validation and finalization, every
 input of an unproven node that is neither a graph node nor proven is read
 from storage (`findOutput(..., includeBEEF)`), checked to hold the named
-transaction, and used as that input's source; a stored input also counts as
-an admitted coin when the graph is replayed through the topic manager. An
-input that is neither in the graph nor stored is refused as before.
+transaction, and used as that input's source. When the graph is replayed
+through the topic manager, a stored input counts as a previous coin only if
+it is unspent, the rule `Engine.submit` applies. An input that is neither in
+the graph nor stored is refused as before.
 
 Upstream 2.8.2 (ts-stack 764ca2d, "Fix GASP replay of shared-parent
 transactions") fixes a different case, several outputs of one transaction in
 one graph, and its `getBEEFForNode` still throws here, so the patch is still
-needed and is a candidate to offer upstream.
+needed. It is offered upstream as ts-stack #1859, and this patch is that
+change on the 2.8.0 base; drop it when a release carries the fix.
 
 ## No longer modified: onTopicFailed
 
