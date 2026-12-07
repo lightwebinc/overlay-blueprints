@@ -20,8 +20,9 @@ tar xzf src.tar.gz --wildcards "*/packages/overlays/overlay/*" "*/config/typescr
 ROOT="$(find . -maxdepth 1 -type d -name 'bsv-blockchain-ts-stack-*' | head -1)"
 PKG="$ROOT/packages/overlays/overlay"
 
-echo "== applying the patch"
+echo "== applying the patches"
 patch -p1 -d "$PKG" < "$HERE/atomicBEEFOnce.patch"
+patch -p1 -d "$PKG" < "$HERE/gaspKnownInputs.patch"
 cp "$HERE/FORK.md" "$PKG/FORK.md"
 
 echo "== renaming, and pinning the workspace: deps that cannot resolve outside the monorepo"
