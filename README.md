@@ -88,7 +88,7 @@ docker run --rm -p 8080:8080 \
   -e OVERLAY_KNEX_URL=mysql://overlay:secret@db.example:3306/overlay \
   -e OVERLAY_CHAIN_TRACKER_URL=woc:main \
   -e OVERLAY_ADMIN_TOKEN=change-me \
-  ghcr.io/lightwebinc/overlay-blueprints:0.5.0
+  ghcr.io/lightwebinc/overlay-blueprints:0.5.1
 ```
 
 From source (Node 26): `npm ci && npm run build && npm start`. More in
