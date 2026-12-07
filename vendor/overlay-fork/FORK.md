@@ -12,7 +12,8 @@ inside the package tarball. Copyright in the original work remains with
 Two changes, applied by `rebuild.sh` in this order: one in `src/Engine.ts`
 (with a test in `src/__tests/Engine.test.ts`) and one in
 `src/GASP/OverlayGASPStorage.ts` (with tests in
-`src/__tests/OverlayGASPStorage.test.ts`).
+`src/__tests/OverlayGASPStorage.test.ts` and an end-to-end sync in
+`src/__tests/GASPStoredParent.test.ts`).
 
 ### Atomic BEEF built once per transaction (atomicBEEFOnce.patch)
 
