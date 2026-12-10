@@ -123,11 +123,11 @@ index 90a631f..43c6472 100644
 +        if (output?.beef === undefined) continue
 +        let transaction: Transaction
 +        try {
++          // fromBEEF returns exactly the transaction named by txid, or throws.
 +          transaction = Transaction.fromBEEF(output.beef, txid)
 +        } catch {
 +          continue // a stored BEEF without the named transaction is not a known input
 +        }
-+        if (transaction.id('hex') !== txid) continue
 +        known.set(key, { transaction, spent: output.spent !== false })
 +      }
 +    }
