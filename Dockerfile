@@ -1,8 +1,6 @@
-# syntax=docker/dockerfile:1.29.0@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
-
 # Digest-pinned, as every image in the fleet is: a floating tag makes the
 # thing that was built unreproducible, and this host verifies transactions.
-FROM node@sha256:dbb2466ce9312874d6fb2e7424c0b85a11ba3da17d1c322d0760c78c47d031ff AS build
+FROM ghcr.io/lightwebinc/mirror/node:26@sha256:dcca762db65ed2a0a14031edbbd870cf20c86be75f038b2f7f1e688d3ce6fe72 AS build
 WORKDIR /src
 # The engine is a vendored fork (vendor/overlay-fork), a file: dependency, so
 # the tarball has to be in the tree before npm ci reads the lock.
@@ -13,7 +11,7 @@ COPY tsconfig.json ./
 COPY src ./src
 RUN npm run build
 
-FROM node@sha256:dbb2466ce9312874d6fb2e7424c0b85a11ba3da17d1c322d0760c78c47d031ff
+FROM ghcr.io/lightwebinc/mirror/node:26@sha256:dcca762db65ed2a0a14031edbbd870cf20c86be75f038b2f7f1e688d3ce6fe72
 WORKDIR /app
 ENV NODE_ENV=production
 COPY package.json package-lock.json ./
