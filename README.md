@@ -20,6 +20,8 @@ the [Patterns](https://1bsv.net/patterns.html) papers, and each application's Go
 module runs on the Go overlay host,
 [overlay-engine](https://github.com/lightwebinc/overlay-engine), instead of this one.
 
+![overlay-blueprints is an overlay host: overlay-bridge and clients submit to it, the engine admits and indexes without propagating, and modules, MySQL and a header source sit around it.](docs/figures/overlay-host.svg)
+
 ```text
    fabric ══push══▶ overlay-bridge ──▶ POST /submit ──▶ this host
                           │                                │
