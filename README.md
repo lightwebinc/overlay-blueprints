@@ -22,12 +22,6 @@ module runs on the Go overlay host,
 
 ![overlay-blueprints is an overlay host: overlay-bridge and clients submit to it, the engine admits and indexes without propagating, and modules, MySQL and a header source sit around it.](docs/figures/overlay-host.svg)
 
-```text
-   fabric ══push══▶ overlay-bridge ──▶ POST /submit ──▶ this host
-                          │                                │
-                          └── header store ◀── chain tracker reads
-```
-
 ## What it is
 
 The released `@bsv/overlay` engine (2.8.0, carried as a small fork with one additive change: see
