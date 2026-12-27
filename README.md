@@ -24,7 +24,7 @@ module runs on the Go overlay host,
 
 ## What it is
 
-The released `@bsv/overlay` engine (2.8.0, carried as a small fork with one additive change: see
+The released `@bsv/overlay` engine (2.8.0, carried as a small fork with two changes: see
 [FORK.md](vendor/overlay-fork/FORK.md)), assembled as a library, with:
 
 - **no advertiser**, so the engine admits and indexes and never propagates.
