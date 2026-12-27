@@ -80,7 +80,7 @@ plainly which release it tracks.
 
 ## Rebuilding
 
-`rebuild.sh` fetches the pinned upstream commit, applies the patch, renames the
+`rebuild.sh` fetches the pinned upstream commit, applies the patches, renames the
 package, replaces the monorepo-only `workspace:` dependencies with published
 versions (`@bsv/gasp` 1.3.11, `@bsv/sdk` 4.1.2, `@bsv/verifast` 0.3.10), and
 builds and packs in a clean Node 24 container. The host pins `@bsv/sdk` to the

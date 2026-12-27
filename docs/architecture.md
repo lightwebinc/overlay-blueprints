@@ -62,8 +62,9 @@ carries no application of its own. Applications are modules it loads.
 
 ## Engine fork
 
-The engine is `@bsv/overlay` 2.8.0 with one additive change: Atomic BEEF
-built once per transaction. The `onTopicFailed` hook, which lets the host tell
+The engine is `@bsv/overlay` 2.8.0 with two changes: Atomic BEEF built once
+per transaction, and a GASP catch-up that reads the inputs the receiver
+already stores. The `onTopicFailed` hook, which lets the host tell
 a failed topic from an empty one, is upstream's own since 2.7.0 and is used
 unpatched.
 It is carried as a tarball in `vendor/overlay-fork/`; see
