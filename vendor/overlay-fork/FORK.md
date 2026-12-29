@@ -46,16 +46,22 @@ graph to rest on transactions "already known by the recipient to be valid";
 the patch makes the code do that: before validation and finalization, every
 input of an unproven node that is neither a graph node nor proven is read
 from storage (`findOutput(..., includeBEEF)`), checked to hold the named
-transaction, and used as that input's source. When the graph is replayed
-through the topic manager, a stored input counts as a previous coin only if
-it is unspent, the rule `Engine.submit` applies. An input that is neither in
-the graph nor stored is refused as before.
+transaction, and used as that input's source. A stored row is used only if
+its transaction ID, output index, topic and spent flag are exactly the ones
+requested and the named output exists; anything else is refused. When the
+graph is replayed through the topic manager, a stored input counts as a
+previous coin only if it is unspent, the rule `Engine.submit` applies, and
+replaying a parent to supply one output never revives a sibling output this
+host already holds as spent. An input that is neither in the graph nor
+stored is refused as before.
 
 Upstream 2.8.2 (ts-stack 764ca2d, "Fix GASP replay of shared-parent
 transactions") fixes a different case, several outputs of one transaction in
 one graph, and its `getBEEFForNode` still throws here, so the patch is still
-needed. It is offered upstream as ts-stack #1859, and this patch is that
-change on the 2.8.0 base; drop it when a release carries the fix.
+needed. It went upstream as ts-stack #1859; the maintainer folded it into
+ts-stack #2020, which adds the exact-row and spent-sibling checks, and this
+patch is #2020 (head `6086af0`) on the 2.8.0 base. Drop it when a release
+carries the fix.
 
 ## No longer modified: onTopicFailed
 
