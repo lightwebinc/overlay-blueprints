@@ -1,5 +1,5 @@
 diff --git a/src/GASP/OverlayGASPStorage.ts b/src/GASP/OverlayGASPStorage.ts
-index 90a631f..43c6472 100644
+index 90a631f..39f4594 100644
 --- a/src/GASP/OverlayGASPStorage.ts
 +++ b/src/GASP/OverlayGASPStorage.ts
 @@ -33,6 +33,12 @@ export interface GraphNode {
@@ -15,7 +15,28 @@ index 90a631f..43c6472 100644
  export class OverlayGASPStorage implements GASPStorage {
    readonly temporaryGraphNodeRefs: Record<string, GraphNode> = Object.create(null) as Record<
      string,
-@@ -469,8 +475,12 @@ export class OverlayGASPStorage implements GASPStorage {
+@@ -418,7 +424,8 @@ export class OverlayGASPStorage implements GASPStorage {
+   private async admitHistoricalBEEF(
+     beef: number[],
+     coins: Set<string>,
+-    spentOutpoints: Set<string>
++    spentOutpoints: Set<string>,
++    known: ReadonlyMap<string, KnownInput>
+   ): Promise<void> {
+     const tx = Transaction.fromBEEF(beef)
+     const previousCoins = this.previousCoinIndexes(tx, coins)
+@@ -450,7 +457,9 @@ export class OverlayGASPStorage implements GASPStorage {
+       coins.delete(outpoint)
+     }
+     for (const outputIndex of admittanceInstructions.outputsToAdmit) {
+-      coins.add(`${tx.id('hex').toLowerCase()}.${outputIndex}`)
++      // Replaying a parent for a missing sibling must not revive an already spent coin.
++      const outpoint = `${tx.id('hex').toLowerCase()}.${outputIndex}`
++      if (!known.get(outpoint)?.spent) coins.add(outpoint)
+     }
+   }
+ 
+@@ -469,8 +478,12 @@ export class OverlayGASPStorage implements GASPStorage {
          throw new Error(`Graph node with ID ${graphID} not found`)
        }
  
@@ -29,7 +50,7 @@ index 90a631f..43c6472 100644
        const spvTx = Transaction.fromBEEF(beef)
        const isBitcoinValid = await spvTx.verify(
          this.engine.chainTracker,
-@@ -483,10 +493,14 @@ export class OverlayGASPStorage implements GASPStorage {
+@@ -483,16 +496,20 @@ export class OverlayGASPStorage implements GASPStorage {
        }
  
        // Then, ensure the node is Overlay-valid.
@@ -45,7 +66,14 @@ index 90a631f..43c6472 100644
        const spentOutpoints = new Set<string>()
  
        // Submit all historical BEEFs in order through the topic manager, tracking what would be retained until we submit the root node last.
-@@ -530,7 +544,12 @@ export class OverlayGASPStorage implements GASPStorage {
+       // If, at the end, the root node is admitted, we have a valid overlay-specific graph.
+       for (const beef of beefs) {
+-        await this.admitHistoricalBEEF(beef, coins, spentOutpoints)
++        await this.admitHistoricalBEEF(beef, coins, spentOutpoints, known)
+       }
+       // After sending through all the graph's BEEFs...
+       // If the root node is now a coin, we have acceptance by the overlay.
+@@ -530,7 +547,12 @@ export class OverlayGASPStorage implements GASPStorage {
    async finalizeGraph(graphID: string): Promise<void> {
      await OverlayGASPStorage.acquireFinalizationSlot()
      try {
@@ -59,7 +87,7 @@ index 90a631f..43c6472 100644
  
        // Submit all historical BEEFs in order, finalizing the graph for the current UTXO.
        // We skip SPV verification here because validateGraphAnchor has already done it.
-@@ -555,7 +574,10 @@ export class OverlayGASPStorage implements GASPStorage {
+@@ -555,7 +577,10 @@ export class OverlayGASPStorage implements GASPStorage {
     * @param {string} graphID — The ID of the graph for which BEEFs are required
     * @returns Ordered BEEFs for the graph
     */
@@ -71,7 +99,7 @@ index 90a631f..43c6472 100644
      const beefs: number[][] = []
      const foundRoot = this.graphNode(graphID, graphID)
      if (foundRoot == null) {
-@@ -572,7 +594,7 @@ export class OverlayGASPStorage implements GASPStorage {
+@@ -572,7 +597,7 @@ export class OverlayGASPStorage implements GASPStorage {
        if (current.expanded) {
          visiting.delete(nodeID)
          if (!complete.has(nodeID)) {
@@ -80,7 +108,7 @@ index 90a631f..43c6472 100644
            complete.add(nodeID)
          }
          continue
-@@ -588,12 +610,63 @@ export class OverlayGASPStorage implements GASPStorage {
+@@ -588,12 +613,79 @@ export class OverlayGASPStorage implements GASPStorage {
      return beefs
    }
  
@@ -113,25 +141,41 @@ index 90a631f..43c6472 100644
 +        const txid = input.sourceTXID ?? ''
 +        const key = `${txid}.${input.sourceOutputIndex}`
 +        if (known.has(key) || this.graphNode(node.graphID, key) !== undefined) continue
-+        const output = await this.engine.storage.findOutput(
-+          txid,
-+          input.sourceOutputIndex,
-+          this.topic,
-+          undefined,
-+          true
-+        )
-+        if (output?.beef === undefined) continue
-+        let transaction: Transaction
-+        try {
-+          // fromBEEF returns exactly the transaction named by txid, or throws.
-+          transaction = Transaction.fromBEEF(output.beef, txid)
-+        } catch {
-+          continue // a stored BEEF without the named transaction is not a known input
-+        }
-+        known.set(key, { transaction, spent: output.spent !== false })
++        const stored = await this.readKnownInput(txid, input.sourceOutputIndex)
++        if (stored !== undefined) known.set(key, stored)
 +      }
 +    }
 +    return known
++  }
++
++  private async readKnownInput(txid: string, outputIndex: number): Promise<KnownInput | undefined> {
++    const output = await this.engine.storage.findOutput(
++      txid,
++      outputIndex,
++      this.topic,
++      undefined,
++      true
++    )
++    if (output?.beef === undefined) return undefined
++    if (
++      typeof output.txid !== 'string' ||
++      output.txid.toLowerCase() !== txid ||
++      output.outputIndex !== outputIndex ||
++      output.topic !== this.topic ||
++      typeof output.spent !== 'boolean'
++    ) {
++      throw new TypeError('Stored GASP input does not match the requested outpoint and topic')
++    }
++    let transaction: Transaction
++    try {
++      transaction = Transaction.fromBEEF(output.beef, txid)
++    } catch {
++      return undefined // A BEEF without the named transaction is not a known input.
++    }
++    if (outputIndex >= transaction.outputs.length) {
++      throw new TypeError('Stored GASP input does not exist in the named transaction')
++    }
++    return { transaction, spent: output.spent }
 +  }
 +
    /**
@@ -145,7 +189,7 @@ index 90a631f..43c6472 100644
      // Given a node, hydrate its merkle proof or all inputs, returning a reference to the hydrated node's Transaction object
      const hydrator = (node: GraphNode): Transaction => {
        const tx = Transaction.fromHex(node.rawTx)
-@@ -608,6 +681,11 @@ export class OverlayGASPStorage implements GASPStorage {
+@@ -608,6 +700,11 @@ export class OverlayGASPStorage implements GASPStorage {
            `${input.sourceTXID ?? ''}.${input.sourceOutputIndex}`
          )
          if (foundNode == null) {
@@ -159,10 +203,10 @@ index 90a631f..43c6472 100644
            )
 diff --git a/src/__tests/GASPStoredParent.test.ts b/src/__tests/GASPStoredParent.test.ts
 new file mode 100644
-index 0000000..16d0cea
+index 0000000..b56525f
 --- /dev/null
 +++ b/src/__tests/GASPStoredParent.test.ts
-@@ -0,0 +1,196 @@
+@@ -0,0 +1,308 @@
 +import { GASP, type GASPRemote, type GASPNode } from '@bsv/gasp'
 +import { MerklePath, Script, Transaction, UnlockingScript } from '@bsv/sdk'
 +import { OverlayGASPStorage } from '../GASP/OverlayGASPStorage'
@@ -299,10 +343,10 @@ index 0000000..16d0cea
 +})
 +
 +describe('OverlayGASPStorage inputs this host already stores', () => {
-+  const spend = (txid: string): Transaction =>
++  const spend = (txid: string, sourceOutputIndex = 1): Transaction =>
 +    new Transaction(
 +      1,
-+      [{ sourceTXID: txid, sourceOutputIndex: 1, unlockingScript: new UnlockingScript([]) }],
++      [{ sourceTXID: txid, sourceOutputIndex, unlockingScript: new UnlockingScript([]) }],
 +      [out()],
 +      0
 +    )
@@ -319,7 +363,13 @@ index 0000000..16d0cea
 +  it('reads a stripped parent from storage by outpoint, with its BEEF and spent state', async () => {
 +    const { parent } = fixtures()
 +    const node = nodeFor(spend(parent.id('hex')))
-+    const findOutput = jest.fn(async () => ({ beef: parent.toBEEF(), spent: false }))
++    const findOutput = jest.fn(async () => ({
++      txid: parent.id('hex').toUpperCase(),
++      outputIndex: 1,
++      topic: TOPIC,
++      beef: parent.toBEEF(),
++      spent: false
++    }))
 +    const storage = storageWith(findOutput)
 +
 +    const known = await storage.loadKnownInputs(node)
@@ -345,10 +395,116 @@ index 0000000..16d0cea
 +  it('ignores a stored BEEF that does not contain the named transaction', async () => {
 +    const { parent } = fixtures()
 +    const node = nodeFor(spend('66'.repeat(32)))
-+    const storage = storageWith(jest.fn(async () => ({ beef: parent.toBEEF(), spent: false })))
++    const storage = storageWith(
++      jest.fn(async () => ({
++        txid: '66'.repeat(32),
++        outputIndex: 1,
++        topic: TOPIC,
++        beef: parent.toBEEF(),
++        spent: false
++      }))
++    )
 +
 +    expect((await storage.loadKnownInputs(node)).size).toBe(0)
 +  })
++
++  it.each([
++    { label: 'a sibling output', row: { outputIndex: 0 } },
++    { label: 'a missing index', row: { outputIndex: undefined } },
++    { label: 'an unrelated topic', row: { topic: 'tm_other' } },
++    { label: 'a different transaction', row: { txid: '77'.repeat(32) } },
++    { label: 'a missing transaction ID', row: { txid: undefined } },
++    { label: 'an unknown spent state', row: { spent: undefined } }
++  ])('rejects $label even when the BEEF contains the expected transaction', async ({ row }) => {
++    const { parent, child } = fixtures()
++    const engine = receiverEngine(parent, 'unspent')
++    engine.storage.findOutput.mockResolvedValue({
++      txid: parent.id('hex'),
++      outputIndex: 1,
++      topic: TOPIC,
++      spent: false,
++      beef: parent.toBEEF(),
++      ...row
++    })
++    const storage = new OverlayGASPStorage(TOPIC, engine)
++    const root = nodeFor(child)
++    await storage.appendToGraph(root)
++    await expect(storage.validateGraphAnchor(root.graphID)).rejects.toThrow('Stored GASP input')
++    expect(engine.managers[TOPIC].identifyAdmissibleOutputs).not.toHaveBeenCalled()
++    expect(engine.submit).not.toHaveBeenCalled()
++  })
++
++  it('checks that the stored transaction actually has the named output', async () => {
++    const { parent } = fixtures()
++    const txid = parent.id('hex')
++    const storage = storageWith(
++      jest.fn(async () => ({
++        txid,
++        outputIndex: 2,
++        topic: TOPIC,
++        beef: parent.toBEEF(),
++        spent: false
++      }))
++    )
++    await expect(storage.loadKnownInputs(nodeFor(spend(txid, 2)))).rejects.toThrow(
++      'Stored GASP input'
++    )
++  })
++
++  it.each([
++    { first: false, second: true, expected: [0] },
++    { first: true, second: false, expected: [1] },
++    { first: true, second: true, expected: [] },
++    { first: false, second: false, expected: [0, 1] },
++    { first: null, second: false, expected: [0, 1] },
++    { first: null, second: true, expected: [0] }
++  ])(
++    'keeps sibling spend states independent (first=$first, second=$second)',
++    async ({ first, second, expected }) => {
++      const { parent } = fixtures()
++      const txid = parent.id('hex')
++      const root = nodeFor(
++        new Transaction(
++          1,
++          [0, 1].map(sourceOutputIndex => ({
++            sourceTXID: txid,
++            sourceOutputIndex,
++            unlockingScript: new UnlockingScript([]),
++            sequence: 0
++          })),
++          [out()],
++          4102444800
++        )
++      )
++      const engine = receiverEngine(parent, 'unspent')
++      engine.storage.findOutput.mockImplementation(async (_id: string, outputIndex: number) => {
++        const spent = outputIndex === 0 ? first : second
++        return spent === null
++          ? null
++          : { txid, outputIndex, topic: TOPIC, spent, beef: parent.toBEEF() }
++      })
++      const storage = new OverlayGASPStorage(TOPIC, engine)
++      await storage.appendToGraph(root)
++      if (first === null) {
++        // The peer supplies output 0, while the receiver already stores output 1.
++        await storage.appendToGraph(
++          {
++            graphID: root.graphID,
++            rawTx: parent.toHex(),
++            outputIndex: 0,
++            proof: parent.merklePath!.toHex()
++          },
++          root.graphID
++        )
++      }
++      await storage.validateGraphAnchor(root.graphID)
++      expect(engine.managers[TOPIC].identifyAdmissibleOutputs.mock.calls.at(-1)[1]).toEqual(
++        expected
++      )
++      await storage.finalizeGraph(root.graphID)
++      expect(engine.submit).toHaveBeenCalledTimes(first === null ? 2 : 1)
++    }
++  )
 +
 +  it('does not look up the inputs of a proven node', async () => {
 +    const { parent } = fixtures()
